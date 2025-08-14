@@ -1,0 +1,252 @@
+<!--
+FILE 1: email_button.html
+Purpose: Paste this into your outbound email templates. It's a bulletproof, email-safe button that links to a hosted landing page where the recipient can choose a (randomized) polite pass reason and reply in one click.
+
+How to use:
+1) Host the landing page from FILE 2 (pass-landing-page.html) at a URL you control (e.g., https://yourdomain.com/pass.html).
+2) Replace YOUR_DOMAIN_HERE and the sample query params below with dynamic merge fields from your CRM (or hardcode while testing).
+   - to: your email address (the investor you want the response to go to)
+   - name: your first name (for signature personalization)
+   - company: their company (optional)
+   - from: the recipient's email (optional; helps you identify them in the prefilled reply)
+   - thread: any identifier you'd like (optional)
+3) The link opens the hosted page where the recipient can generate/select a reason and click “Send reply,” which opens their email client with a prefilled response to you.
+-->
+
+<!-- START: Bulletproof button (works across Outlook, Gmail, Apple Mail) -->
+<table role="presentation" cellspacing="0" cellpadding="0" border="0" align="left" style="margin:16px 0;">
+  <tr>
+    <td style="border-radius:8px; background:#0d6efd; text-align:center;">
+      <!--[if mso]>
+      <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="https://YOUR_DOMAIN_HERE/pass.html?to={{your_email}}&name={{your_name}}&company={{their_company}}&from={{their_email}}&thread={{thread_id}}" style="height:44px;v-text-anchor:middle;width:280px;" arcsize="14%" stroke="f" fillcolor="#0d6efd">
+        <w:anchorlock/>
+        <center style="color:#ffffff;font-family:Arial, Helvetica, sans-serif;font-size:16px;font-weight:700;">Quick Pass (Not Interested)</center>
+      </v:roundrect>
+      <![endif]-->
+      <a href="https://YOUR_DOMAIN_HERE/pass.html?to={{your_email}}&name={{your_name}}&company={{their_company}}&from={{their_email}}&thread={{thread_id}}"
+         style="background:#0d6efd;border:1px solid #0d6efd;border-radius:8px;color:#ffffff;display:inline-block;font-family:Arial, Helvetica, sans-serif;font-size:16px;font-weight:700;line-height:44px;text-align:center;text-decoration:none;width:280px;-webkit-text-size-adjust:none;mso-hide:all;">
+        Quick Pass (Not Interested)
+      </a>
+    </td>
+  </tr>
+  <tr>
+    <td style="font-family:Arial, Helvetica, sans-serif;font-size:12px;color:#6b7280;padding-top:6px;">
+      Prefer to pass? Tap the button to send a short, polite reply—no hard feelings.
+    </td>
+  </tr>
+</table>
+<!-- END: Bulletproof button -->
+
+
+<!-- ======================================================================= -->
+<!-- FILE 2: pass-landing-page.html                                           -->
+<!-- Host this file as /pass.html on your domain.                             -->
+<!-- ======================================================================= -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quick Pass Reply</title>
+  <style>
+    :root { --bg:#0b0f19; --card:#111827; --text:#e5e7eb; --muted:#9ca3af; --accent:#3b82f6; --ok:#22c55e; --border:#1f2937; }
+    html,body { height:100%; }
+    body { margin:0; background:radial-gradient(1200px 700px at 80% -10%, #141a28 0%, #0b0f19 60%), #0b0f19; color:var(--text); font-family:Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; }
+    .wrap { max-width:720px; margin:0 auto; padding:24px; }
+    .card { background:linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02)); border:1px solid var(--border); border-radius:16px; padding:20px; box-shadow:0 10px 30px rgba(0,0,0,0.3); backdrop-filter: blur(6px); }
+    h1 { font-size:22px; margin:0 0 12px; }
+    .sub { color:var(--muted); margin:0 0 18px; }
+    .row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+    input[type="text"], select, textarea { width:100%; padding:12px 14px; background:#0f172a; color:var(--text); border:1px solid var(--border); border-radius:10px; font-size:14px; }
+    textarea { min-height:120px; resize:vertical; }
+    .btn { appearance:none; border:1px solid transparent; background:var(--accent); color:white; padding:12px 16px; border-radius:10px; font-weight:700; cursor:pointer; transition:transform .05s ease, opacity .2s ease; }
+    .btn:hover { opacity:.95; }
+    .btn:active { transform:translateY(1px); }
+    .btn.secondary { background:#374151; }
+    .pill { display:inline-block; padding:6px 10px; border:1px solid var(--border); border-radius:999px; background:#0f172a; color:var(--muted); font-size:12px; }
+    .footer { color:var(--muted); font-size:12px; margin-top:16px; text-align:center; }
+    .stack { display:grid; gap:10px; }
+    .grid { display:grid; gap:12px; grid-template-columns:1fr; }
+    @media (min-width: 720px) { .grid { grid-template-columns: 1fr 1fr; } }
+    .reason { background:#0f172a; border:1px dashed #334155; border-radius:12px; padding:14px; white-space:pre-wrap; }
+    .tags { display:flex; gap:8px; flex-wrap:wrap; }
+    .tag { font-size:12px; padding:6px 8px; border-radius:999px; border:1px solid #334155; background:#0b1220; color:#9ca3af; cursor:pointer; user-select:none; }
+    .tag.active { background:#1f2937; color:#e5e7eb; border-color:#475569; }
+    .sr { position:absolute; left:-9999px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Thanks for the note — quick pass</h1>
+      <p class="sub">Pick a reason below and hit <strong>Send reply</strong>. This will open your email with a short, courteous response prefilled. No stress, no extra typing.</p>
+
+      <div class="grid">
+        <div class="stack">
+          <label>Suggested reply</label>
+          <div id="reason" class="reason"></div>
+          <div class="row">
+            <button class="btn" id="shuffle">Shuffle reason</button>
+            <button class="btn secondary" id="copy">Copy to clipboard</button>
+          </div>
+          <div class="tags" id="tags"></div>
+        </div>
+        <div class="stack">
+          <label for="extra">Add a personal note (optional)</label>
+          <textarea id="extra" placeholder="e.g., Timing is tight on our end, but wishing you the best with the raise."></textarea>
+
+          <div class="row">
+            <button class="btn" id="send">Send reply</button>
+            <button class="btn secondary" id="gmail">Open in Gmail draft</button>
+          </div>
+
+          <small class="sub">This page doesn’t send anything automatically. It only opens your email with the message filled out to review and send.</small>
+        </div>
+      </div>
+
+      <p class="footer">Tip: Bookmark this page. You can also pass URL params like <span class="pill">?to=you@fund.com&name=Alex&company=Acme&from=ceo@acme.com&thread=acme-seed</span></p>
+    </div>
+  </div>
+
+  <script>
+    // --- Configuration: unique pass reasons (grouped by tag) ---
+    const REASONS = [
+      { tag: 'Stage', text: `Appreciate the outreach. We're currently focused on later-stage opportunities and your round is a bit early for our mandate.` },
+      { tag: 'Stage', text: `Thanks for sharing. We're concentrating on post-PMF companies this year, so we'll pass at this time.` },
+      { tag: 'Stage', text: `Really interesting. We're not leading pre-seed checks this cycle, so it's outside our focus right now.` },
+
+      { tag: 'Sector fit', text: `We try to stay close to our core themes, and this is a little outside of that focus area for us.` },
+      { tag: 'Sector fit', text: `We’re heads down in a few specific theses and this doesn’t align closely enough for us to be helpful.` },
+      { tag: 'Sector fit', text: `Cool space, but it’s not a category we’re building an edge in, so we’ll pass gracefully.` },
+
+      { tag: 'Traction', text: `Impressive progress so far. For our process, we’d need a bit more traction to underwrite the round with conviction.` },
+      { tag: 'Traction', text: `Encouraging signals, but we’re looking for a longer data arc before leaning in.` },
+
+      { tag: 'Timing', text: `We’re bandwidth constrained with existing portfolio work and can’t engage properly right now.` },
+      { tag: 'Timing', text: `We’re midway through several diligences; timing’s tough on our side so we have to pass for now.` },
+      { tag: 'Timing', text: `It’s a busy investment committee window for us, so we’re not starting new processes this month.` },
+
+      { tag: 'Valuation', text: `Given today’s market, the round dynamics/valuation are a bit rich for our model.` },
+      { tag: 'Valuation', text: `We couldn’t get comfortable with pricing at this stage, so will sit this one out.` },
+
+      { tag: 'Ownership', text: `We target a specific ownership range and this round doesn’t quite fit the structure we need.` },
+      { tag: 'Ownership', text: `Allocation looks tight and we likely wouldn’t achieve meaningful ownership here.` },
+
+      { tag: 'Competition', text: `We have exposure in an adjacent area, so we’re avoiding potential conflicts.` },
+      { tag: 'Competition', text: `We’re trying to limit overlap with current bets in the space.` },
+
+      { tag: 'Risk/Return', text: `We couldn’t get comfortable with the risk/reward right now, but appreciate the look.` },
+      { tag: 'Risk/Return', text: `At our fund size, we need a different risk profile to make the math work.` },
+
+      { tag: 'Product/Market', text: `We’re still unsure about the immediate customer urgency here; we’d like to see more pull from the market.` },
+      { tag: 'Product/Market', text: `We love the vision, but we’re not convinced on near-term wedge and distribution yet.` },
+
+      { tag: 'Geo', text: `We’re prioritizing North America this fund; the geography is a bit outside our comfort zone currently.` },
+      { tag: 'Geo', text: `We don't have enough local context in this market to underwrite confidently.` },
+
+      { tag: 'Team fit', text: `We typically invest after working closely with teams in our network; we don’t have that context here yet.` },
+      { tag: 'Team fit', text: `We couldn’t build enough conviction on founder-market fit this round.` },
+
+      { tag: 'Fund strategy', text: `We’re keeping a tight portfolio concentration this fund and have to be selective beyond our core themes.` },
+      { tag: 'Fund strategy', text: `We already have several active diligences this quarter and are limiting new processes.` },
+
+      { tag: 'Follow-up later', text: `Not a fit for us right now, but we’d love to stay close. Please keep us posted on milestones and timing of the next round.` },
+      { tag: 'Follow-up later', text: `We’re going to pass for this round, but would welcome an update after the next 1–2 quarters of progress.` }
+    ];
+
+    // Parse URL params for personalization
+    const params = new URLSearchParams(location.search);
+    const YOU = {
+      to: params.get('to') || '', // your email
+      name: params.get('name') || 'Investor',
+      company: params.get('company') || '', // their company
+      from: params.get('from') || '', // recipient's email
+      thread: params.get('thread') || ''
+    };
+
+    // Build tag filters
+    const TAGS = [...new Set(REASONS.map(r => r.tag))];
+    const tagEl = document.getElementById('tags');
+    const state = { tag: null, idx: 0 };
+
+    TAGS.forEach(t => {
+      const b = document.createElement('button');
+      b.className = 'tag';
+      b.type = 'button';
+      b.textContent = t;
+      b.addEventListener('click', () => {
+        if (state.tag === t) { state.tag = null; b.classList.remove('active'); }
+        else { state.tag = t; [...tagEl.children].forEach(ch => ch.classList.remove('active')); b.classList.add('active'); }
+        setReason(randomReason());
+      });
+      tagEl.appendChild(b);
+    });
+
+    const reasonDiv = document.getElementById('reason');
+    const extraEl = document.getElementById('extra');
+
+    function filtered() {
+      return state.tag ? REASONS.filter(r => r.tag === state.tag) : REASONS;
+    }
+
+    function randomReason() {
+      const list = filtered();
+      state.idx = Math.floor(Math.random() * list.length);
+      return list[state.idx].text;
+    }
+
+    function setReason(text) { reasonDiv.textContent = text; }
+
+    // Initialize with a random reason
+    setReason(randomReason());
+
+    // Shuffle handler
+    document.getElementById('shuffle').addEventListener('click', () => setReason(randomReason()));
+
+    // Copy to clipboard
+    document.getElementById('copy').addEventListener('click', async () => {
+      const text = buildEmailBody();
+      try { await navigator.clipboard.writeText(text); alert('Copied to clipboard!'); }
+      catch { alert('Could not copy. Please select and copy manually.'); }
+    });
+
+    // Build email subject/body
+    function buildSubject() {
+      const co = YOU.company ? ` on ${YOU.company}` : '';
+      return `Quick pass${co}`;
+    }
+
+    function buildEmailBody() {
+      const greeting = 'Thanks for reaching out and for sharing the details.';
+      const reason = reasonDiv.textContent.trim();
+      const extra = extraEl.value.trim();
+      const sign = `\n\nBest,\n${YOU.name}`;
+      const meta = YOU.thread || YOU.from ? `\n\n—\n(Context: ${[YOU.thread, YOU.from].filter(Boolean).join(' · ')})` : '';
+      return `${greeting}\n\n${reason}${extra ? `\n\n${extra}` : ''}${sign}${meta}`;
+    }
+
+    function mailtoHref() {
+      const subject = encodeURIComponent(buildSubject());
+      const body = encodeURIComponent(buildEmailBody());
+      const to = encodeURIComponent(YOU.to || '');
+      return `mailto:${to}?subject=${subject}&body=${body}`;
+    }
+
+    // Send reply via default mail client
+    document.getElementById('send').addEventListener('click', () => {
+      if (!YOU.to) { alert('No recipient email set. Add ?to=you@fund.com to the URL.'); return; }
+      location.href = mailtoHref();
+    });
+
+    // Open Gmail compose with prefilled content
+    document.getElementById('gmail').addEventListener('click', () => {
+      if (!YOU.to) { alert('No recipient email set. Add ?to=you@fund.com to the URL.'); return; }
+      const subject = encodeURIComponent(buildSubject());
+      const body = encodeURIComponent(buildEmailBody());
+      const to = encodeURIComponent(YOU.to);
+      const url = `https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${subject}&body=${body}`;
+      window.open(url, '_blank');
+    });
+  </script>
+</body>
+</html>
